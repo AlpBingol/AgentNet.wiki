@@ -28,7 +28,9 @@ The top bar has the sidebar toggle, the usage meters, **Reload** (⟳), **Feedba
 subscription includes. Agents appear in the sidebar with their state: queued, running, needs approval, done and so on.
 Open one to:
 
-- watch its **terminal**, and **take over** to type into it directly;
+- watch its **terminal**, and **take over** to type into it directly. To copy from a terminal, select the text and
+  press **Ctrl+Shift+C** (or Ctrl+C, Ctrl+Insert, or right-click on the selection); Ctrl+C without a selection still
+  stops the program;
 - send it a message, or **interrupt** it (stops the current turn);
 - read its **report** (what it did, the commits, every file it touched, and what is left for you);
 - relaunch a finished or stopped agent where its session left off.
@@ -133,10 +135,27 @@ window resets. You can wind down now, let one agent keep working, or end the win
 
 ### Providers
 
-Claude subscription models work out of the box. You can add others yourself: Amazon Bedrock, Google Vertex, Microsoft
-Foundry, an Anthropic-compatible gateway, or a local model server (LM Studio, run through OpenCode). None is bundled and
-they are experimental. Choose which provider new agents use under Settings → Providers; for Bedrock the page can run
-the AWS sign-in and show the device link and code.
+Claude subscription models work out of the box. You can add other providers yourself; none is bundled and they are
+experimental. **Add** one in Settings → Providers from a ready recipe: Amazon Bedrock, Google Vertex, Microsoft Foundry,
+an Anthropic-compatible gateway, the **Anthropic API** (the same Claude models, billed per use to your own API key),
+**OpenAI** or **OpenRouter** (other companies' models, run in OpenCode, an open-source coding agent), or a local model
+server (LM Studio, also through OpenCode). Choose which provider new agents use there too; for Bedrock the page can run
+the AWS sign-in and show the device link and code. Models that aren't Claude run without Claude-only features (/btw,
+ask_agent, Claude in Chrome), and your code and prompts go to that company under your account.
+
+Each provider's models appear in every model list with the provider in brackets, for example "Sonnet 5.5 (AWS
+Bedrock)"; picking one also picks the provider, and the provider picker next to model and effort follows. In
+Settings → Providers you set what Fable, Opus, Sonnet and Haiku run at a provider (Fable needs a model ID on Bedrock,
+Vertex and Foundry), list the models the provider offers (Bedrock, gateways) and tick the ones the lists should show.
+
+**Fallback when usage runs out:** under Settings → Providers → Fallback, switch it on and list the providers to use, in
+order, after the default one. When a provider runs out (the Claude sign-in's 5-hour or 7-day usage reaches the
+wind-down threshold, a provider answers with a rate-limit or billing error, or you mark it out), new agents start on the
+next provider of the list. In *switch* mode running agents save a hand-over and continue there too, in a fresh session.
+In *Mark out of usage* you can mark a provider out for some hours (or until you clear it). A task's details have
+**Fall back to other providers when usage runs out** and **Stop at** (the last provider of the list it may use). A
+running agent can also be handed over to the next provider by hand. Agents that run on a provider aren't stopped by
+Claude usage at all.
 
 ## 7. Updates, feedback and shutdown
 
@@ -169,7 +188,9 @@ agentnet status                               # who is working, what needs you
 agentnet projects add ~/code/app --init
 agentnet todo add "Fix the flaky test" --project app --auto --priority high
 agentnet schedule add nightly --cron '0 2 * * *' --title "Dependency audit" --project app
-agentnet providers
+agentnet providers                            # what is configured, and who is out of usage
+agentnet providers fallback on --mode switch --chain anthropic-api,openrouter
+agentnet providers out claude-signin --hours 3   # treat the Claude sign-in as out of usage for 3 hours
 agentnet updates check && agentnet updates apply
 ```
 
