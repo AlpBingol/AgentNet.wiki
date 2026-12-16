@@ -25,7 +25,8 @@ The top bar has the sidebar toggle, the usage meters, **Reload** (⟳), **Feedba
 ## 2. Agents
 
 **New agent** asks for a project folder (or none), the task text, a name, the model and the effort. Pick a model your
-subscription includes. Agents appear in the sidebar with their state: queued, running, needs approval, done and so on.
+subscription includes. If you added other providers (chapter 6), the dialog also has a **Provider** picker and, when
+fallback is on, **Fall back to other providers when usage runs out** and **Stop at**. Agents appear in the sidebar with their state: queued, running, needs approval, done and so on.
 Open one to:
 
 - watch its **terminal**, and **take over** to type into it directly. To copy from a terminal, select the text and
@@ -33,6 +34,8 @@ Open one to:
   stops the program;
 - send it a message, or **interrupt** it (stops the current turn);
 - read its **report** (what it did, the commits, every file it touched, and what is left for you);
+- see which **provider** it runs on, where it stands in the fallback list and which providers it has switched between;
+  **Switch provider now** hands it over to the next provider of its list (it saves with hand-over notes first);
 - relaunch a finished or stopped agent where its session left off.
 
 Normally every agent is jailed. When you start an individual agent you may choose to run it **without the jail**; a
@@ -53,7 +56,8 @@ if you like, and write. Replies show as formatted text with highlighted code (Co
 calls show as small cards you can open. It can use your Chrome through Claude in Chrome (in its own tab; screenshots
 show in the chat), and it makes **artifacts**: web pages, demos, SVG drawings, documents and code files, listed in the
 Artifacts panel on the right (◨). Pages and SVGs run there as a live preview, sealed off from AgentNet; **Code** shows
-the source. The composer has the same three modes as an agent: **Queue** (default), **/btw** and **Interrupt**.
+the source. **Download** (in the artifact viewer) saves any artifact as a file, including images and files too big
+to preview. The composer has the same three modes as an agent: **Queue** (default), **/btw** and **Interrupt**.
 **■ Stop** puts a chat to sleep; your next message wakes it with the whole conversation. ⌨ opens the chat's agent with
 its terminal. Each chat runs as an agent in its own folder on this machine, jailed like any other, and counts toward
 your limits and usage. The CLI has `agentnet chats` and `agentnet chat …`.
@@ -66,16 +70,28 @@ anywhere: message, interrupt or stop any agent. Agents can also message each oth
 
 ### Approvals
 
-When an agent asks for something only you may allow, the 🔔 shows it. Click it to approve or deny. Agents may also put
-things on your **to-do list** (decisions and actions outside AgentNet); those appear at the top of their report.
+When an agent asks for something only you may allow, the 🔔 shows it. Click it to approve or deny.
+
+Agents may also put things on your **to-do list** ("For you" at the top of their report): actions outside AgentNet
+(a command to run, a secret to set) and **decisions**. Tick an action off when you've done it. A decision shows its
+choices as buttons, plus a box to write your own answer; answering checks it off and tells the agent: at once while it
+runs, or by relaunching it with your answer once it has finished (untick *relaunch* to answer several decisions first
+and send them together). Agents keep their own items current: they reword, check off or withdraw items that no longer
+apply, and an item closed by someone other than you shows who did it. From the command line: `agentnet human-tasks
+<agent>` and `agentnet answer <agent> <item> <answer>`.
 
 ## 3. Task List, Schedules and scratch pads
 
-**Task List** is your work queue. Each task has a title, details, project, priority, model and effort, and either
+**Task List** is your work queue. Each task has a title, details, project, priority, model, effort and (if you added
+providers) a provider and its fallback options, and either
 **Auto** (starts as soon as there is room) or **Manual** (waits for Run). Drag to reorder. A task can be paused (its
 agent stops, the branch and session are kept), resumed, stopped, edited while waiting, and removed (it stays in
-History and can be re-added). The same list shows as a **kanban board** in its own window ("Tasks" in the sidebar).
-The default model and effort for task runs are in Settings.
+History and can be re-added). The same list shows as a **kanban board** in its own window (**Task tracking** in the sidebar): drag a card to
+another lane to run, queue, resume, restart or cancel it. **Queue a task after another:** drop a task that hasn't
+started onto another task's card, and it starts by itself once that task is done (**Unqueue** or the card's ✕ drops
+the wait).
+The default model, effort and provider for task runs (**Task runs: model / effort / provider**) are in Settings and on
+the Task List.
 
 **Folders** structure a project's tasks. Pick a project on the Task List: the tree on the left shows its Task List and
 one list per scratch pad, each with its folders. **+** makes a folder (folders can go inside folders), ✎ renames, ×
@@ -90,7 +106,7 @@ sorts ideas into topics, and can turn ideas into tasks on the Task List (the pad
 those start by themselves). You set what the pad agent may do. Pads have collapsible replies, and blocks can be
 retracted to one line. **💬 Chat** in a pad's header opens a chat with the pad's agent beside the document: messages are
 queued while it works (the default), **/btw** asks a side question without disturbing it, and **Interrupt** stops its
-current turn first.
+current turn first. The Chat works wherever in your Net the pad's agent runs.
 
 ## 4. Projects and merging
 
@@ -141,21 +157,36 @@ an Anthropic-compatible gateway, the **Anthropic API** (the same Claude models, 
 **OpenAI** or **OpenRouter** (other companies' models, run in OpenCode, an open-source coding agent), or a local model
 server (LM Studio, also through OpenCode). Choose which provider new agents use there too; for Bedrock the page can run
 the AWS sign-in and show the device link and code. Models that aren't Claude run without Claude-only features (/btw,
-ask_agent, Claude in Chrome), and your code and prompts go to that company under your account.
+ask_agent, Claude in Chrome), and your code and prompts go to that company under your account. OpenAI and OpenRouter install OpenCode with `npm` when you
+add them, so they need Node.js 18 or newer; then fill in your API key and a default model (it must support tool calls).
 
 Each provider's models appear in every model list with the provider in brackets, for example "Sonnet 5.5 (AWS
 Bedrock)"; picking one also picks the provider, and the provider picker next to model and effort follows. In
 Settings → Providers you set what Fable, Opus, Sonnet and Haiku run at a provider (Fable needs a model ID on Bedrock,
 Vertex and Foundry), list the models the provider offers (Bedrock, gateways) and tick the ones the lists should show.
 
-**Fallback when usage runs out:** under Settings → Providers → Fallback, switch it on and list the providers to use, in
-order, after the default one. When a provider runs out (the Claude sign-in's 5-hour or 7-day usage reaches the
-wind-down threshold, a provider answers with a rate-limit or billing error, or you mark it out), new agents start on the
-next provider of the list. In *switch* mode running agents save a hand-over and continue there too, in a fresh session.
-In *Mark out of usage* you can mark a provider out for some hours (or until you clear it). A task's details have
-**Fall back to other providers when usage runs out** and **Stop at** (the last provider of the list it may use). A
-running agent can also be handed over to the next provider by hand. Agents that run on a provider aren't stopped by
-Claude usage at all.
+**Fallback when usage runs out:** under Settings → Providers → Fallback, tick **Allow fallback** and list the providers
+in order: the **1st choice** is where new agents and tasks start (the Claude Code sign-in, or any provider you added),
+the next ones are used when it runs out. A provider runs out when the Claude sign-in's 5-hour or 7-day usage reaches
+the wind-down threshold, when it answers with a rate-limit or billing error, or when you mark it out. Then:
+
+- **Only new tasks move to the fallback**: new agents start on the next provider of the list; running ones go on
+  (or wind down, on the Claude sign-in);
+- **Also switch running tasks**: running agents also save with hand-over notes and continue on the next provider, in a
+  fresh session.
+
+Under **Mark out of usage** you can mark a provider out for some hours (empty = until you clear it); the list there
+shows which providers are out, why and until when. A task's details have **Fall back to other providers when usage runs
+out** (on by default when fallback is allowed) and **Stop at** (the last provider of the list it may use; the end of the list by default). A running
+agent can also be handed over by hand with **Switch provider now** on its page. Agents that run on a provider other than
+the Claude sign-in aren't wound down by Claude usage at all.
+
+**Signing in to Claude again:** the Claude Code sign-in card in Settings → Providers shows whether you are signed in
+and has **Sign in again** (or **Sign in to Claude**). It runs Claude's own sign-in on the machine that runs AgentNet;
+a browser opens there, or you open the link it shows from any browser and paste back the code. New agents use the new
+sign-in at once, and running ones pick it up by themselves. When an agent stops because your Claude sign-in expired,
+a banner says so and offers **Sign in again**; once you are signed in, **Continue** lets the stopped agents go on. On a
+headless machine: `agentnet providers claude login` (and `agentnet providers claude code <code>`).
 
 ## 7. Updates, feedback and shutdown
 
@@ -163,7 +194,12 @@ Claude usage at all.
   asked to save first. If the new release does not start, the previous one comes back.
 - **Feedback** sends a bug report or request only when you press send. Leave secrets and other people's personal data
   out of reports.
-- The daemon runs as a user service. Stopping it saves running agents first and they are resumed when it starts again.
+- The daemon runs as a user service. Stopping it saves running agents first and they are resumed when it starts again;
+  agents that were in the middle of a turn get a prompt to continue instead of coming back idle.
+- **If the daemon crashes**, it restarts by itself and a banner says when and why. The agents it left are resumed
+  automatically (Settings → Limits turns this off; after three crashes within six hours it waits for you), or with
+  **Resume** in the banner. AgentNet also watches its own memory and restarts cleanly, with your agents resumed, before
+  it runs out.
 - A remote shutdown switch exists for serious problems with a release; see the End-User Licence Agreement.
 
 ## 8. Command line
@@ -181,6 +217,7 @@ installs alike.
   subcommands and agent names.
 - `agentnet start` and `agentnet todo add` without arguments ask for what they need.
 - Add `--json` to any command for raw output (scripts).
+- Providers are named by the id `agentnet providers` lists; `claude-signin` is Claude Code's own sign-in.
 
 ```bash
 agentnet                                      # the console
@@ -191,6 +228,13 @@ agentnet schedule add nightly --cron '0 2 * * *' --title "Dependency audit" --pr
 agentnet providers                            # what is configured, and who is out of usage
 agentnet providers fallback on --mode switch --chain anthropic-api,openrouter
 agentnet providers out claude-signin --hours 3   # treat the Claude sign-in as out of usage for 3 hours
+agentnet providers ok claude-signin           # clear it again (providers limits lists who is out)
+agentnet providers claude login               # sign in to Claude again on this machine
+agentnet providers models bedrock             # every model a provider offers; providers show|hide ticks them
+agentnet providers map bedrock fable=<model id>   # what fable/opus/sonnet/haiku run at that provider
+agentnet start ~/code/app "Tidy the README" --provider openrouter --fallback off   # one provider, no fallback
+agentnet todo add "Write the docs" --provider anthropic-api --max-fallback 1
+agentnet switch-provider <agent>              # hand a running agent over to the next provider now
 agentnet updates check && agentnet updates apply
 ```
 
